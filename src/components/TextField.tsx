@@ -1,10 +1,12 @@
+import type { ChangeEvent, HTMLInputTypeAttribute } from "react";
+
 interface Props {
     label: string;
     name: string;
-    type?: React.HTMLInputTypeAttribute;
+    type?: HTMLInputTypeAttribute;
     value: string;
     placeholder?: string;
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; //Lo oocupamos para recibiur el target del evento y usar State
+    onChange: (e: ChangeEvent<HTMLInputElement>) => void; //Lo oocupamos para recibiur el target del evento y usar State
     //'data-testid'?: string;
 }
 

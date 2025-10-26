@@ -140,4 +140,75 @@ Ya tenemos dieñado nuestro formulario
 
 ## 4. Agregando funcionalidad al formulario
 
-Debemos manejar los estados de los campos de texto
+Debemos manejar los estados de los campos de texto, en el archivo `Login.tsx` agregamos los Hooks y una función para validar el estado del formulario. Recuerda las reglas de los hooks, tambien será necesario importar `import { useState, type FormEvent } from "react";`
+
+```tsx
+    const [usr, setUsername] = useState('');
+    const [pass, setPassword] = useState('');
+
+    //validación rápida de los textfields   
+    const isValid = usr.trim() !== '' && pass.trim() !== '';
+
+
+    //Manejador del submit
+    const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (isValid) {
+            //Lógica de autenticación aquí por mientras consola
+            console.log('Formulario enviado:', { usr, pass });
+        } else {
+            console.log('Completa todos los campos.');
+        }
+    }
+```
+
+Cambia el evento del botoón *onSubmit* por `onSubmit={onSubmit}` y dale algo de funcionalidad al botón usando la constante *isValid* que definimos en dentro de la función  `<button type="submit" disabled={!isValid}>Login</button>`. Ya deberíamos ver en consola el resultado de nuestro formulario
+
+## 5. Creación de un login simulado
+
+Supongamos que nos conectaremos a un servicio de autenticación, para ello simularemos un servicio con datos falsos
+*usuario=waco*
+*password=123*
+
+```tsx
+//Creamos un tipo de respuesta para el login, devuelve dos parámetros dependiendo si es ok o error
+export type LoginResult = { ok: true; token: string } | { ok: false; error: string };
+
+//Función asíncrona que simula el login
+export async function login(username: string, password: string): Promise<LoginResult> {
+    await new Promise((resolve) => setTimeout(resolve, 50)); // simula latencia mínima
+    if (username === 'waco' && password === '123') {
+        return { ok: true, token: 'tokenPrueba' };
+    }
+    return { ok: false, error: 'Usuario y/o contraseña incorrectos' };
+}
+```
+
+Cambiamos el on submit de login para usar la función simulada
+
+```tsx
+ const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (isValid) {
+            //Lógica de autenticación aquí por mientras consola
+            //console.log('Formulario enviado:', { usr, pass });
+            //setPassword('')
+            //setUsername('')
+
+            const loginStatus = await login(usr, pass);
+            if (loginStatus.ok) {
+                console.log('Login exitoso!!, token:', loginStatus.token);
+            } else {
+                console.log('Error:', loginStatus.error);
+            }
+
+        } else {
+            console.log('Por favor, complete todos los campos.');
+        }
+    }
+
+```
+
+Hasta este punto tenemos una página con algo que probar!!!
+
+## 6. Agregando las pruebas unitarias

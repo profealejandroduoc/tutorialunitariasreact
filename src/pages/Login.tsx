@@ -1,6 +1,36 @@
+import { useState, type FormEvent } from "react";
 import { TextField } from "../components/TextField"
+import { login } from "../service/login.service";
 
 export const Login = () => {
+    const [usr, setUsername] = useState('');
+    const [pass, setPassword] = useState('');
+
+    //validación rápida de los textfields   
+    const isValid = usr.trim() !== '' && pass.trim() !== '';
+
+
+    //Manejador del submit
+    const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (isValid) {
+            //Lógica de autenticación aquí por mientras consola
+            //console.log('Formulario enviado:', { usr, pass });
+            //setPassword('')
+            //setUsername('')
+
+            const loginStatus = await login(usr, pass);
+            if (loginStatus.ok) {
+                console.log('Login exitoso, token:', loginStatus.token);
+            } else {
+                console.log('Error:', loginStatus.error);
+            }
+
+        } else {
+            console.log('Por favor, complete todos los campos.');
+        }
+    }
+
     return (
         <>
             <h1>App Unitarias</h1>
@@ -8,17 +38,19 @@ export const Login = () => {
                 <p>Esta es una aplicación de ejemplo para pruebas unitarias en React.</p>
             </div>
             <div>
-                <form action="">
+                <form onSubmit={onSubmit}>
 
-                    <TextField label="Usuario" name="username" type="text" value="" placeholder="Ingresa tu nombre de usuario" onChange={() => { }} />
-
-                    <br />
-
-                    <TextField label="Contraseña" name="password" type="password" value="" placeholder="Ingresa tu contraseña" onChange={() => { }} />
+                    <TextField label="Usuario" name="username" type="text" value={usr} placeholder="Ingresa tu nombre de usuario"
+                        onChange={(e) => setUsername(e.target.value)} />
 
                     <br />
 
-                    <button type="submit">Login</button>
+                    <TextField label="Contraseña" name="password" type="password" value={pass} placeholder="Ingresa tu contraseña"
+                        onChange={(e) => setPassword(e.target.value)} />
+
+                    <br />
+
+                    <button type="submit" disabled={!isValid}>Login</button>
                 </form>
             </div>
         </>
