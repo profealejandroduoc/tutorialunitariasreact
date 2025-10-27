@@ -212,3 +212,37 @@ Cambiamos el on submit de login para usar la función simulada
 Hasta este punto tenemos una página con algo que probar!!!
 
 ## 6. Agregando las pruebas unitarias
+
+Estructura de una prueba unitaria.
+
+Una prueba unitaria (unit test) es un tipo de prueba de software que se centra en verificar el funcionamiento correcto de la unidad más pequeña de código —normalmente una función, un método o un componente individual— de forma aislada del resto del sistema.
+Su propósito es detectar errores de forma temprana y asegurar que cada parte del programa haga exactamente lo que se espera que haga.
+En React: un componente como `<LoginForm /> o <TextField />`
+
+### Componentes de una prueba unitaria
+
+| Fase                       | Descripción                                                                                       | Ejemplo                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| **1️⃣ Arrange (Preparar)** | Se **configura el entorno** y los datos necesarios. Se crean objetos, mocks o valores de entrada. | Crear un objeto `Calculadora` o definir `x = 2, y = 3`. |
+| **2️⃣ Act (Actuar)**       | Se **ejecuta la acción** o función que se desea probar.                                           | Llamar a `resultado = suma(x, y)`                       |
+| **3️⃣ Assert (Afirmar)**   | Se **verifica** que el resultado obtenido sea el esperado. Si no coincide, la prueba falla.       | `assert resultado == 5`                                 |
+
+Realizaremos un ejemplo para revisar este punto
+
+### Agregando Librerías
+
+Agregamos Vitest
+
+[https://vitest.dev/](https://vitest.dev/)
+
+Agregar librería vitest `npm install -D vitest`
+
+Luego en `package.json` en la sección de scripts agregrar, y un par de tipos de pruebas adicionales
+
+```json
+"scripts": {
+    "test": "vitest",
+    "test:ui":"vitest --ui",
+    "coverage":"vitest run --coverage"
+  }
+```
