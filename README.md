@@ -246,3 +246,96 @@ Luego en `package.json` en la sección de scripts agregrar, y un par de tipos de
     "coverage":"vitest run --coverage"
   }
 ```
+
+We will create the test`<TextField/>`but to evaluate components we will use[https://testing-library.com/](https://testing-library.com/)
+
+Cambiamos el archivo de configuración de `vite.config.ts` para utilziar los componentes con testing-library
+
+```ts
+//import { defineConfig } from 'vite'
+//cambiar para vitest
+import { defineConfig } from 'vitest/config'
+import react from '@vitejs/plugin-react-swc'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    //setupFiles: './test/setup.ts',
+  },
+})
+
+```
+
+Esto pedirá la dependencia  *MISSING DEPENDENCY  Cannot find dependency 'jsdom'*, pero proceder a instalar
+
+Creamos una prueba para nuestro componente
+
+```tsx
+import { describe, test } from "vitest";
+import { render } from "@testing-library/react";
+import { TextField } from "../../src/components/TextField"; // Adjust the path if needed
+
+
+
+describe('TextField pruebas', () => {
+
+    test('Renderizar  ', () => {
+        //arrange
+        const {resultado} = render(<TextField label="email" name="mail" value="" onChange={(e) => { e.target.value }} />);
+    })
+
+})
+```
+
+esto no muestra nada, ahora se debe indagar sobre lo renderizado.
+
+agrega la línea `screen.debug()` agregar el import a `import { render, screen } from "@testing-library/react";`.
+Esto revisa el resultado y mostrar el html de la página
+
+ahora queremos comprobar si los props funcionaron correctamente
+
+```tsx
+test('Probando las props  ', () => {
+        //arrange
+        //se debe declara como container para capturar el resultado
+        const { container } = render(<TextField label="correo" name="mail" value="" onChange={(e) => { e.target.value }} />);
+
+        screen.debug()
+
+        const tf = container.querySelector('input'); // selecciona el input por rol
+        expect(tf?.getAttribute('name')).toContain('mail')
+        expect(tf?.getAttribute('value')).toBe('')
+
+
+    });
+```
+
+Tambien podemos contar la cantidad de elementos
+
+```tsx
+ test('Prueba de elementos html', () => {
+        const { container } = render(<TextField label="correo" name="mail" value="" onChange={(e) => { e.target.value }} />);
+
+        const etiqueta = container.getElementsByTagName('label')
+        const campostexto = container.getElementsByTagName('input')
+
+        expect(etiqueta?.length).toBe(1)
+        expect(campostexto?.length).toBe(1)
+    })
+```
+
+tambien podemos leer directamente screen
+
+```tsx
+    test('Busca que la etiqueta label diga Usuario en el innerHtml', () => {
+        render(<TextField label="Usuario" name="mail" value="" onChange={(e) => { e.target.value }} />);
+        const label = screen.getByTestId('etiqueta')
+
+        expect(label.innerHTML).toBe('Usuario')
+
+    })
+
+```
