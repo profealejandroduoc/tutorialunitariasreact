@@ -76,10 +76,10 @@ Al ver la página podíramos seprar en componentes individuales los input de tex
 Crearemos las props del componente `components/TextField.tsx`
 
 ```tsx
-type TextFieldProps = {
+interface Props = {
   label: string;
   name: string;
-  type?: React.HTMLInputTypeAttribute;
+  type: React.HTMLInputTypeAttribute;
   value: string;
   placeholder?: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -160,6 +160,20 @@ Debemos manejar los estados de los campos de texto, en el archivo `Login.tsx` ag
             console.log('Completa todos los campos.');
         }
     }
+```
+
+Además agregar la funcionalidad a los onchange de los textbox
+
+```tsx
+interface Props {
+    label: string;
+    name: string;
+    type?: HTMLInputTypeAttribute;
+    value: string;
+    placeholder?: string;
+    onChange: (e: ChangeEvent<HTMLInputElement>) => void; //Lo oocupamos para recibiur el target del evento y usar State
+    'data-testid'?: string;
+}
 ```
 
 Cambia el evento del botoón *onSubmit* por `onSubmit={onSubmit}` y dale algo de funcionalidad al botón usando la constante *isValid* que definimos en dentro de la función  `<button type="submit" disabled={!isValid}>Login</button>`. Ya deberíamos ver en consola el resultado de nuestro formulario
@@ -247,7 +261,7 @@ Luego en `package.json` en la sección de scripts agregrar, y un par de tipos de
   }
 ```
 
-We will create the test`<TextField/>`but to evaluate components we will use[https://testing-library.com/](https://testing-library.com/)
+Crearemos el test para `<TextField/>` pero para eso necesitamos [https://testing-library.com/](https://testing-library.com/)
 
 Cambiamos el archivo de configuración de `vite.config.ts` para utilziar los componentes con testing-library
 
@@ -333,9 +347,145 @@ tambien podemos leer directamente screen
     test('Busca que la etiqueta label diga Usuario en el innerHtml', () => {
         render(<TextField label="Usuario" name="mail" value="" onChange={(e) => { e.target.value }} />);
         const label = screen.getByTestId('etiqueta')
+    
 
         expect(label.innerHTML).toBe('Usuario')
 
     })
+
+```
+
+> [! NOTE]
+> En nuestras props dejamos un data-testid, este es un id que no se usa y es solo para pruebas, a la etiqueta del componente agregar el `data-testid='etiqueta`
+
+### Pruebas Snapshot
+
+Crearemos un test para la página Login
+
+```tsx
+import { render } from "@testing-library/react"
+import { describe, test, expect } from "vitest"
+import { Login } from '../../src/pages/Login'
+
+describe('Login tests', () => {
+
+    test('Snapshot de la página', () => {
+        const { container } = render(<Login />)
+        expect(container).toMatchSnapshot();
+
+
+    })
+
+
+
+})
+
+```
+
+Al guardar automáticamente se crea la carpeta *snapshots* con la representación del html de la página tsx
+
+![Snapshot](/content/snap1.png)
+
+Cualquier cambio en la página marcará error, si necesita actualizar el snapshot presiona *u*. esto actualiza tu snapshot a una nueva versión
+
+### Probar eventos
+
+Podemos lanzar el evento y que no pase nada, porque el botón debe estar deshabilitado
+
+agregamos un nuevo hook al login para comprobar `const [estado, setEstado] = useState('?')` después del if del login estado agregamos un ```
+
+```tsx
+const loginStatus = await login(usr, pass);
+            if (loginStatus.ok) {
+                console.log('Login exitoso, token:', loginStatus.token);
+                setEstado('Aceptado')
+
+            } else {
+                console.log('Error:', loginStatus.error);
+
+            }
+```
+
+Crear prueba
+
+```tsx
+test('No debería enviar valores', () => {
+        render(<Login />);
+
+        const [btn] = screen.getAllByRole('button') //desestructrurar
+        //console.log(btn)
+
+        fireEvent.click(btn);
+        screen.debug()
+        expect(screen.getByText('?')).toBeDefined();
+
+
+
+
+    })
+```
+
+### Usando mock (explicar.... es muy tarde :( )
+
+```tsx
+import { fireEvent, render, screen } from "@testing-library/react"
+import { describe, test, expect, vi, beforeEach } from "vitest"
+import { Login } from '../../src/pages/Login'
+import * as AuthService from '../../src/service/login.service';
+import { login } from "../../src/service/login.service"
+
+
+describe('Login tests', () => {
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
+
+    // test('Snapshot de la página', () => {
+    //     const { container } = render(<Login />)
+    //     expect(container).toMatchSnapshot();
+
+
+    // })
+
+    test('No debería enviar valores', () => {
+        render(<Login />);
+
+        const [btn] = screen.getAllByRole('button') //desestructrurar
+        //console.log(btn)
+
+        fireEvent.click(btn);
+        screen.debug()
+        expect(screen.getByText('?')).toBeDefined();
+    })
+
+    test('Envío por formulario', async () => {
+        // Arrange
+
+        const mockLogin = vi.spyOn(AuthService, 'login').mockResolvedValue({ ok: true, token: 'tokenPrueba' });
+        render(<Login />);
+
+        // const userInput = screen.getByRole('textbox')
+        // const passInput = screen.getByRole('textbox')
+        const [userInput, passInput] = screen.getAllByRole('textbox');
+        const [btn] = screen.getAllByRole('button') //desestructrurar
+        screen.debug()
+        // Act
+        fireEvent.change(userInput, { target: { value: 'waco' } });
+        //console.log(userInput)
+        fireEvent.change(passInput, { target: { value: '123' } });
+        //console.log(passInput)
+        fireEvent.click(btn);
+
+        // Assert
+        expect(login).toHaveBeenCalledTimes(1);
+        expect(login).toHaveBeenCalledWith('waco', '123');
+
+
+    });
+})
+
+
 
 ```

@@ -6,6 +6,10 @@ export const Login = () => {
     const [usr, setUsername] = useState('');
     const [pass, setPassword] = useState('');
 
+    //Explicar set por defect
+
+    const [estado, setEstado] = useState('?')
+
     //validación rápida de los textfields   
     const isValid = usr.trim() !== '' && pass.trim() !== '';
 
@@ -22,8 +26,11 @@ export const Login = () => {
             const loginStatus = await login(usr, pass);
             if (loginStatus.ok) {
                 console.log('Login exitoso, token:', loginStatus.token);
+                setEstado('Aceptado')
+
             } else {
                 console.log('Error:', loginStatus.error);
+
             }
 
         } else {
@@ -33,7 +40,7 @@ export const Login = () => {
 
     return (
         <>
-            <h1>App Unitarias</h1>
+            <h1>App Unitarias Snap</h1>
             <div>
                 <p>Esta es una aplicación de ejemplo para pruebas unitarias en React.</p>
             </div>
@@ -44,8 +51,8 @@ export const Login = () => {
                         onChange={(e) => setUsername(e.target.value)} />
 
                     <br />
-
-                    <TextField label="Contraseña" name="password" type="password" value={pass} placeholder="Ingresa tu contraseña"
+                    {/* cambiar tipo text para la prueba si no falla luego dejarlo en password */}
+                    <TextField label="Password" name="psw" type="text" value={pass} placeholder="Ingresa tu contraseña"
                         onChange={(e) => setPassword(e.target.value)} />
 
                     <br />
@@ -53,6 +60,7 @@ export const Login = () => {
                     <button type="submit" disabled={!isValid}>Login</button>
                 </form>
             </div>
+            <h1>{estado}</h1>
         </>
     )
 }

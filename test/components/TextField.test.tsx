@@ -9,7 +9,7 @@ describe('TextField pruebas', () => {
     test('Probando las props  ', () => {
         //arrange
         //se debe declara como container para capturar el resultado
-        const { container } = render(<TextField label="correo" name="mail" value="" onChange={(e) => { e.target.value }} />);
+        const { container } = render(<TextField label="correo" name="mail" value="" onChange={(e) => { e.target.value; }} type={"number"} />);
 
         screen.debug()
 
@@ -21,7 +21,7 @@ describe('TextField pruebas', () => {
     });
 
     test('Prueba de elementos html', () => {
-        const { container } = render(<TextField label="correo" name="mail" value="" onChange={(e) => { e.target.value }} />);
+        const { container } = render(<TextField label="correo" name="mail" value="" onChange={(e) => { e.target.value; }} type={"number"} />);
 
         const etiqueta = container.getElementsByTagName('label')
         const campostexto = container.getElementsByTagName('input')
@@ -31,7 +31,7 @@ describe('TextField pruebas', () => {
     })
 
     test('Busca que la etiqueta label diga Usuario en el innerHtml', () => {
-        render(<TextField label="Usuario" name="mail" value="" onChange={(e) => { e.target.value }} />);
+        render(<TextField label="Usuario" name="mail" value="" onChange={(e) => { e.target.value; }} type={"number"} />);
         const label = screen.getByTestId('etiqueta')
 
         expect(label.innerHTML).toBe('Usuario')
@@ -41,28 +41,8 @@ describe('TextField pruebas', () => {
 
 
 
+
+
 })
 
-// import type { ChangeEvent, HTMLInputTypeAttribute } from "react";
 
-// interface Props {
-//     label: string;
-//     name: string;
-//     type?: HTMLInputTypeAttribute;
-//     value: string;
-//     placeholder?: string;
-//     onChange: (e: ChangeEvent<HTMLInputElement>) => void; //Lo oocupamos para recibiur el target del evento y usar State
-//     //'data-testid'?: string;
-// }
-
-// export const TextField = ({ label, name, type, value, placeholder, onChange }: Props) => {
-//     return (
-//         <div>
-//             <label htmlFor={label}>{label}</label>
-//             <input type={type} id={name} name={name} value={value} placeholder={placeholder}
-//                 onChange={onChange}
-
-//             />
-//         </div>
-//     )
-// }
